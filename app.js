@@ -301,6 +301,24 @@ function editTransaction(id) {
   document.getElementById('txAmount').value = t.amount;
 }
 
+function exportCSV() {
+  if (!transactions.length) { alert('No transactions to export yet.'); return; }
+  const rows = [['Date','Description','Category','Type','Amount']];
+  [...transactions].sort((a,b) => b.date.localeCompare(a.date)).forEach(t => {
+    rows.push([t.date, `"${t.description.replace(/"/g,'""')}"`, t.category, t.type, t.type === 'income' ? t.amount : -t.amount]);
+  });
+  const csv  = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = `fintrack-${currentMonthKey()}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportCsv').addEventListener('click', exportCSV);
+
 function deleteTransaction(id) {
   if (!confirm('Delete this transaction?')) return;
   transactions = transactions.filter(t => t.id !== id);
