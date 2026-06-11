@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinTrack – Financial Tracking Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="logo">💰 FinTrack</span>
+      <button class="sidebar-toggle" id="sidebarClose" aria-label="Close sidebar">✕</button>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link active" data-tab="dashboard">📊 Dashboard</a></li>
+      <li><a href="#" class="nav-link" data-tab="transactions">💳 Transactions</a></li>
+      <li><a href="#" class="nav-link" data-tab="budgets">📋 Budgets</a></li>
+      <li><a href="#" class="nav-link" data-tab="adviser">🤖 Adviser</a></li>
+    </ul>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      <div class="topbar-right">
+        <span class="date-badge" id="currentDate"></span>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- DASHBOARD TAB -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="summary-cards">
+          <div class="card card-green">
+            <div class="card-label">Total Income</div>
+            <div class="card-value" id="totalIncome">$0.00</div>
+          </div>
+          <div class="card card-red">
+            <div class="card-label">Total Expenses</div>
+            <div class="card-value" id="totalExpenses">$0.00</div>
+          </div>
+          <div class="card card-blue">
+            <div class="card-label">Net Balance</div>
+            <div class="card-value" id="netBalance">$0.00</div>
+          </div>
+          <div class="card card-purple">
+            <div class="card-label">Savings Rate</div>
+            <div class="card-value" id="savingsRate">0%</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-box">
+            <h3>Income vs Expenses (Monthly)</h3>
+            <canvas id="barChart" height="220"></canvas>
+          </div>
+          <div class="chart-box">
+            <h3>Spending by Category</h3>
+            <canvas id="pieChart" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="recent-section">
+          <h3>Recent Transactions</h3>
+          <div class="transaction-list" id="recentTransactions"></div>
+        </div>
+      </section>
+
+      <!-- TRANSACTIONS TAB -->
+      <section class="tab-panel" id="tab-transactions">
+        <div class="panel-header">
+          <h2>Transactions</h2>
+          <div style="display:flex;gap:10px">
+            <button class="btn btn-ghost" id="exportCsv">⬇ Export CSV</button>
+            <button class="btn btn-primary" id="openAddModal">+ Add Transaction</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <select id="filterType">
+            <option value="all">All Types</option>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <select id="filterCategory">
+            <option value="all">All Categories</option>
+          </select>
+          <input type="month" id="filterMonth" />
+        </div>
+
+        <div class="transaction-table-wrap">
+          <table class="transaction-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody"></tbody>
+          </table>
+          <p class="empty-state" id="txEmptyState">No transactions yet. Add one!</p>
+        </div>
+      </section>
+
+      <!-- BUDGETS TAB -->
+      <section class="tab-panel" id="tab-budgets">
+        <div class="panel-header">
+          <h2>Budgets</h2>
+          <button class="btn btn-primary" id="openBudgetModal">+ Add Budget</button>
+        </div>
+        <div class="budget-grid" id="budgetGrid"></div>
+        <p class="empty-state" id="budgetEmptyState">No budgets set. Add one to track your spending!</p>
+      </section>
+
+      <!-- ADVISER TAB -->
+      <section class="tab-panel" id="tab-adviser">
+        <div class="adviser-header">
+          <div class="adviser-avatar">🤖</div>
+          <div>
+            <h2>Financial Adviser</h2>
+            <p class="adviser-subtitle">Personalised tips based on your financial data</p>
+          </div>
+        </div>
+
+        <div class="advice-cards" id="adviceCards"></div>
+
+        <div class="adviser-chat">
+          <h3>Ask Your Adviser</h3>
+          <div class="chat-box" id="chatBox"></div>
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="e.g. How can I save more money?" />
+            <button class="btn btn-primary" id="chatSend">Send</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ADD TRANSACTION MODAL -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">Add Transaction</h3>
+        <button class="modal-close" id="closeAddModal">✕</button>
+      </div>
+      <form id="transactionForm">
+        <input type="hidden" id="editId" />
+        <div class="form-group">
+          <label for="txType">Type</label>
+          <select id="txType" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="txDate">Date</label>
+          <input type="date" id="txDate" required />
+        </div>
+        <div class="form-group">
+          <label for="txDesc">Description</label>
+          <input type="text" id="txDesc" placeholder="e.g. Groceries" required />
+        </div>
+        <div class="form-group">
+          <label for="txCategory">Category</label>
+          <select id="txCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="txAmount">Amount ($)</label>
+          <input type="number" id="txAmount" placeholder="0.00" step="0.01" min="0.01" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelAdd">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD BUDGET MODAL -->
+  <div class="modal-overlay" id="budgetModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Set Budget</h3>
+        <button class="modal-close" id="closeBudgetModal">✕</button>
+      </div>
+      <form id="budgetForm">
+        <div class="form-group">
+          <label for="budgetCategory">Category</label>
+          <select id="budgetCategory" required></select>
+        </div>
+        <div class="form-group">
+          <label for="budgetMonth">Month</label>
+          <input type="month" id="budgetMonth" required />
+        </div>
+        <div class="form-group">
+          <label for="budgetLimit">Monthly Limit ($)</label>
+          <input type="number" id="budgetLimit" placeholder="0.00" step="0.01" min="1" required />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" id="cancelBudget">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Budget</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
